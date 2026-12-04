@@ -2,15 +2,14 @@ import streamlit as st
 import pandas as pd
 import joblib
 import numpy as np
+import os
+import joblib
 
-# Load model
-model = joblib.load("../model/model.pkl")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-st.set_page_config(
-    page_title="House Price Prediction",
-    page_icon="🏠",
-    layout="centered"
-)
+MODEL_PATH = os.path.join(BASE_DIR, "..", "model", "model.pkl")
+
+model = joblib.load(MODEL_PATH)
 
 st.title("House Price Prediction")
 st.markdown("Enter the house details below to estimate the price.")
@@ -18,7 +17,7 @@ st.markdown("Enter the house details below to estimate the price.")
 # Inputs
 area = st.number_input(
     "Area (sq ft)",
-    min_value=500,
+    min_value=1500,
     max_value=20000,
     value=5000
 )
@@ -108,12 +107,26 @@ input_df = pd.DataFrame({
     "unfurnished": [1 if furnishing == "Unfurnished" else 0],
 })
 
+def format_indian_price(amount):
+    amount = round(amount)
+    s = str(abs(amount))
+    sign = "-" if amount < 0 else ""
+
+    if len(s) <= 3:
+        return f"{sign}{s}"
+
+    last_three = s[-3:]
+    rest = s[:-3]
+    pairs = [rest[max(i - 2, 0):i] for i in range(len(rest), 0, -2)][::-1]
+
+    return f"{sign}{','.join(pairs)},{last_three}"
+
+
 if st.button("Predict Price"):
     prediction_log = model.predict(input_df)[0]
-
     predicted_price = np.expm1(prediction_log)
 
     st.metric(
         label="Predicted Price",
-        value=f"$ {predicted_price:,.0f}"
+        value=f"₹ {format_indian_price(predicted_price)}"
     )
