@@ -17,9 +17,10 @@ st.markdown("Enter the house details below to estimate the price.")
 # Inputs
 area = st.number_input(
     "Area (sq ft)",
-    min_value=1500,
-    max_value=20000,
-    value=5000
+    min_value=1600,
+    max_value=16000,
+    value=5000,
+    step=50
 )
 
 bedrooms = st.slider(
